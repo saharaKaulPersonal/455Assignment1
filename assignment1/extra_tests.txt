@@ -1,0 +1,198 @@
+#CMPUT 455 - Assignment 1 public tests
+help
+init_game
+legal
+play
+genmove
+undo
+score
+winner
+show
+exit
+= 1
+#======================================================================
+init_game 3 2 1 1
+= 1
+
+show
+_ _ _
+_ _ _
+= 1
+
+score
+0 1
+= 1
+
+winner
+2
+= 1
+
+play 0 0
+= -1
+
+legal 1 0
+no
+= 1
+
+genmove
+resign
+= 1
+
+undo
+= -1
+#======================================================================
+init_game 2 2 10 0
+= 1
+
+score
+0 10
+= 1
+
+winner
+unknown
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+resign
+= 1
+
+winner
+2
+= 1
+
+undo
+= 1
+
+winner
+unknown
+= 1
+
+undo
+= 1
+
+undo
+= 1
+
+undo
+= 1
+
+score
+0 10
+= 1
+
+undo
+= -1
+
+show
+_ _
+_ _
+= 1
+#======================================================================
+init_game 2 2 0 0
+= 1
+
+play 0 0
+= 1
+
+show
+1 _
+_ _
+= 1
+
+undo
+= 1
+
+show
+_ _
+_ _
+= 1
+
+play 1 1
+= 1
+
+show
+_ _
+_ 1
+= 1
+
+undo
+= 1
+
+show
+_ _
+_ _
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+winner
+unknown
+= 1
+#======================================================================
+init_game 1 3 0 0
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+winner
+1
+= 1
+#======================================================================
+init_game 1 3 1.0000000001 0
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+genmove
+@[0-9] [0-9]
+= 1
+
+winner
+2
+= 1
