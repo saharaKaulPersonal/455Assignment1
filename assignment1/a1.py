@@ -3,7 +3,7 @@
 # Full assignment specification on Canvas
 
 import sys
-import random 
+import random
 class CommandInterface:
     # The following is already defined and does not need modification
     # However, you may change or add to this code as you see fit, e.g. adding class variables to init
@@ -65,10 +65,12 @@ class CommandInterface:
     # We will only test error handling of the play command
     #======================================================================================
 
-
     def init_game(self, args):
         '''
-        Debugged with the help of ChatGPT. 
+            >> init_game <num_cols> <num_rows> <handicap> <score_cutoff>
+            Initializes the game board with the dimension (<num_cols>, <num_rows>).
+            Sets the handicap for the second player as <handicap>.
+            Sets the winning score as <score_cutoff>.
         '''
         if len(args) != 4:
             raise Exception("Number of arguments provided are invalid")
@@ -87,14 +89,14 @@ class CommandInterface:
             else:
                 self.score_cutoff = float(args[3])
             
-            # Initialize ALL required attributes
+            # Initialize rest of the variables that will be used throughout the program
             self.player1_score = 0.0
             self.player2_score = self.handicap 
-            self.winning_player = None
-            self.playing_game = True
-            self.move_history = [] 
+            self.winning_player = None #Stores player that has won the game
+            self.playing_game = True #Used to check if game is still being played
+            self.move_history = [] #Stores a tuple (x, y, player)
             self.board = []
-            self.current_player = 1
+            self.current_player = 1 #Stores current player
             
             # Initialize board
             for i in range(self.height):
@@ -111,8 +113,19 @@ class CommandInterface:
             raise Exception(f"init_game failed: {e}")
             
         return True
-
+    def full_board(self):
+        """
+        Used in is_valid to check if board is full. Returns False if the board is not full, otherwise returns True.
+        """
+        for i in range(self.height):
+            for j in range(self.width):
+                if self.board[i][j] == 0:
+                    return False
+        return True
     def is_valid(self, x, y):
+        """
+        Used in multiple functions. Check if a move is allowed. Returns True if it is, otherwise returns False. 
+        """
         if self.playing_game == False:
             return False 
         if self.winning_player is not None:
@@ -126,17 +139,9 @@ class CommandInterface:
         if y not in range(self.height):
             return False
         return True
-
-    def full_board(self):
-        for i in range(self.height):
-            for j in range(self.width):
-                if self.board[i][j] == 0:
-                    return False
-        return True
-
     def get_line(self, x,y, direction, player):
         '''
-        Written with the help of ChatGPT
+        Written with the help of ChatGPT. Used to get a line of 1s/2s in a specific direction. 
         '''
         dx = direction[0]
         dy = direction[1]
@@ -157,7 +162,7 @@ class CommandInterface:
 
     def calculate_score(self, player):
         '''
-        Written with the help of chatGPT
+        Written with the help of chatGPT. Calculates the score of the player using getline. 
         '''
         visited = set()
         total_score = 0
@@ -184,6 +189,9 @@ class CommandInterface:
         return total_score
 
     def check_winner(self, player):
+        """
+        Used to check winner/recalculate scores. Called in play. 
+        """
         # Always recalculate both scores to ensure they're current
         
         player1_base = self.calculate_score(1)
@@ -204,8 +212,11 @@ class CommandInterface:
             else:
                 return -1 
         return 0
-
     def legal(self, args):
+        '''
+            >> legal <col> <row>
+            Checks if the current player can play at position (<col>, <row>) on the board.
+        '''
         try:
             x = int(args[0])
             y = int(args[1])
@@ -218,6 +229,10 @@ class CommandInterface:
             raise Exception
     
     def play(self, args):
+        '''
+            >> play <col> <row>
+            Places the current player's piece at position (<col>, <row>). Check if the move is legal before playing it.
+        '''
         try: 
             x = int(args[0]); y = int(args[1])
             if self.is_valid(x, y):
@@ -234,9 +249,12 @@ class CommandInterface:
                 return False
         except:
             raise Exception
-
     
     def genmove(self, args):
+        '''
+            >> genmove
+            Generates and plays a random valid move.
+        '''
         if self.playing_game and self.winning_player is None and not self.full_board():
             valid_moves = []
             for i in range(self.height):
@@ -263,6 +281,10 @@ class CommandInterface:
         return True
 
     def undo(self, args):
+        '''
+            >> undo
+            Undoes the last move. Chat helped debug. 
+        '''
         if not self.move_history:
             print("= -1\n")
             return False
@@ -296,13 +318,21 @@ class CommandInterface:
         
         return True
 
+
     def score(self, args):
-        
+        '''
+            >> score
+            Prints the scores.
+        '''
         def fmt(x): return str(int(x)) if x == int(x) else str(x)
         print(fmt(self.player1_score), fmt(self.player2_score))
         return True
 
     def winner(self, args):
+        '''
+            >> winner
+            Prints the winner information.
+        '''
         if self.winning_player is None or self.winning_player == -1:
             print("unknown")
         else:
@@ -310,6 +340,10 @@ class CommandInterface:
         return True
 
     def show(self, args):
+        '''
+            >> show
+            Shows the game board.
+        '''
         for i in range(self.height):
             row_string = ""
             for j in range(self.width):
@@ -319,6 +353,7 @@ class CommandInterface:
                     row_string = row_string + str(self.board[i][j])+" " 
             print(row_string)
         return True
+    
     #======================================================================================
     # End of functions requiring implementation
     #======================================================================================
